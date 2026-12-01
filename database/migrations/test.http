@@ -1,0 +1,162 @@
+POST http://127.0.0.1:8000/api/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "mahasiswa@himakom.ac.id",
+  "password": "passwordbaru123"
+}
+
+
+### Cek Profil Mahasiswa
+GET http://127.0.0.1:8000/api/user
+Accept: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+
+###
+PUT http://127.0.0.1:8000/api/user
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+{
+  "name": "Mahasiswa Himakom Update",
+  "email": "mahasiswa@himakom.ac.id"
+}
+
+
+###
+GET http://127.0.0.1:8000/api/user
+Accept: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+
+###
+
+GET http://127.0.0.1:8000/api/divisi
+Accept: application/json
+
+###
+GET http://127.0.0.1:8000/api/kegiatan
+Accept: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+
+###
+
+GET http://127.0.0.1:8000/api/divisi
+Accept: application/json
+
+
+###
+
+GET http://127.0.0.1:8000/api/kegiatan
+Accept: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+
+### Kirim lamaran oprek Himakom
+POST http://127.0.0.1:8000/api/lamaran
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer 2|LpxT8vQP6TSHjD1sCUZurNluKw3zzAIFWbURMAMF47bec598
+
+{
+  "divisi": "Web Development",
+  "alasan": "Ingin belajar membangun aplikasi web dan berkontribusi di proyek Himakom.",
+  "no_hp": "081234567890"
+}
+
+
+### Cek riwayat lamaran
+GET http://127.0.0.1:8000/api/lamaran
+Accept: application/json
+Authorization: Bearer 2|LpxT8vQP6TSHjD1sCUZurNluKw3zzAIFWbURMAMF47bec598
+
+### Logout (hapus token aktif)
+POST http://127.0.0.1:8000/api/logout
+Accept: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+
+### Cek lagi pakai token yang sudah di-logout 
+GET http://127.0.0.1:8000/api/user
+Accept: application/json
+Authorization: Bearer 1|4eqsSo6VdzqGrgxhnwZBrVZkcbo5x4Hrl5QNgSAX977f2cb7
+
+
+### Ganti password akun aktif
+PUT http://127.0.0.1:8000/api/password
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer 3|7Uil8ZlP7XlOQGl9qDyCBEzLABCg5gL8f81pc7620bc4414e
+
+{
+  "current_password": "password123",
+  "password": "passwordbaru123",
+  "password_confirmation": "passwordbaru123"
+}
+
+
+### Cek detail lamaran tertentu
+GET http://127.0.0.1:8000/api/lamaran/1
+Accept: application/json
+Authorization: Bearer 6|wRqCiN0cqg3Foq0TfJ5KkXVZ5XxAWFLaz6NeHJjo6af52686
+
+### Hapus / batalkan lamaran tertentu
+DELETE http://127.0.0.1:8000/api/lamaran/1
+Accept: application/json
+Authorization: Bearer 6|wRqCiN0cqg3Foq0TfJ5KkXVZ5XxAWFLaz6NeHJjo6af52686
+
+
+### Login Panitia
+POST http://127.0.0.1:8000/api/panitia/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "panitia@himakom.ac.id",
+  "password": "password123"
+}
+
+### 1 Login Admin
+POST http://127.0.0.1:8000/api/admin/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "admin@himakom.ac.id",
+  "password": "password123"
+}
+
+### 2 Lihat semua lamaran (Panitia / Admin)
+GET http://127.0.0.1:8000/api/panitia/lamaran
+Accept: application/json
+Authorization: Bearer 7|wG4eloCwVqQrK01vsFF8mSP2lw2OUwCTN8RjokFpf2a8eea3
+
+### 3 Ubah status lamaran (Panitia / Admin)
+PUT http://127.0.0.1:8000/api/panitia/lamaran/1/status
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer 7|wG4eloCwVqQrK01vsFF8mSP2lw2OUwCTN8RjokFpf2a8eea3
+
+{
+  "status": "Diterima"
+}
+
+
+### 4. Tes Proteksi Role: Mahasiswa mencoba akses daftar lamaran panitia (harus ditolak / 403)
+GET http://127.0.0.1:8000/api/panitia/lamaran
+Accept: application/json
+Authorization: Bearer 8|OaDwECdZicPpNZQE729tDb9NbrAJrANrHRvbuUcd0fa012be"
+
+### 5. Tes Validasi Status: Kirim status di luar aturan (harus gagal validasi / 422)
+PUT http://127.0.0.1:8000/api/panitia/lamaran/1/status
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer 7|wG4eloCwVqQrK01vsFF8mSP2lw2OUwCTN8RjokFpf2a8eea3
+
+{
+  "status": "Disetujui"
+}
