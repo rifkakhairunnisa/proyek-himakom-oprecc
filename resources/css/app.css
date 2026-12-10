@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
     body {
         background:
             radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 42%),
@@ -47,7 +53,7 @@
 
     .oprec-btn:hover {
         filter: brightness(1.06);
-        box-shadow: 0 10px 18px -6px rgba(63, 176, 15, 0.75);
+        box-shadow: 0 10px 18px -6px rgba(29, 78, 216, 0.75);
     }
 
     .oprec-btn:active {
@@ -68,5 +74,19 @@
     .oprec-input:focus {
         border-color: #2563eb;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    .oprec-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .oprec-action-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.375rem;
     }
 }

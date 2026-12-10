@@ -63,27 +63,33 @@
                     @method('PUT')
                 @endif
 
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
                     <input type="text" name="nama" value="{{ old('nama', $editItem->nama ?? '') }}" required
-                           class="oprec-input w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                           class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">NIM</label>
                     <input type="text" name="nim" value="{{ old('nim', $editItem->nim ?? '') }}" required
-                           class="oprec-input w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                           class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
                 </div>
 
-                <div>
+                <div class="min-w-0">
+                    <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Email</label>
+                    <input type="email" name="email" value="{{ old('email', $editItem->email ?? '') }}" required
+                           class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                </div>
+
+                <div class="min-w-0">
                     <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">No. HP / WhatsApp</label>
                     <input type="text" name="no_hp" value="{{ old('no_hp', $editItem->no_hp ?? '') }}" required
-                           class="oprec-input w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                           class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Divisi</label>
-                    <select name="divisi" required class="oprec-input w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <select name="divisi" required class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
                         @php $selectedDivisi = old('divisi', $editItem->divisi ?? ''); @endphp
                         @foreach ($divisiList as $div)
                             <option value="{{ $div['nama_divisi'] }}" {{ $selectedDivisi === $div['nama_divisi'] ? 'selected' : '' }}>
@@ -93,10 +99,10 @@
                     </select>
                 </div>
 
-                <div class="sm:col-span-2">
+                <div class="sm:col-span-2 min-w-0">
                     <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Alasan Bergabung</label>
                     <textarea name="alasan" rows="3" required
-                              class="oprec-input w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">{{ old('alasan', $editItem->alasan ?? '') }}</textarea>
+                              class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">{{ old('alasan', $editItem->alasan ?? '') }}</textarea>
                 </div>
 
                 <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
@@ -113,12 +119,13 @@
         </div>
     @endif
 
-    <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm oprec-table-wrap">
         <table class="w-full min-w-[680px] text-left text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
                 <tr>
                     <th class="py-3 px-4">Nama</th>
                     <th class="py-3 px-4">NIM</th>
+                    <th class="py-3 px-4">Email</th>
                     <th class="py-3 px-4">No. HP</th>
                     <th class="py-3 px-4">Divisi</th>
                     <th class="py-3 px-4">Status</th>
@@ -130,6 +137,7 @@
                     <tr>
                         <td class="py-3 px-4 font-medium text-slate-900">{{ $item->nama }}</td>
                         <td class="py-3 px-4 whitespace-nowrap">{{ $item->nim }}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">{{ $item->email ?? '-' }}</td>
                         <td class="py-3 px-4 whitespace-nowrap">{{ $item->no_hp }}</td>
                         <td class="py-3 px-4">{{ $item->divisi }}</td>
                         <td class="py-3 px-4 whitespace-nowrap">
@@ -139,7 +147,7 @@
                             </span>
                         </td>
                         <td class="py-3 px-4">
-                            <div class="flex flex-wrap items-center gap-1.5">
+                            <div class="oprec-action-group">
                                 @if ($roleAktif === 'panitia')
                                     <form action="{{ url('/pendaftar/' . $item->id . '/status') }}" method="POST" class="inline">
                                         @csrf
@@ -176,7 +184,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="py-6 px-4 text-center text-slate-500">
+                        <td colspan="7" class="py-6 px-4 text-center text-slate-500">
                             Belum ada data pendaftar.
                         </td>
                     </tr>

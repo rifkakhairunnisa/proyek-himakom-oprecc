@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('Layouts.app')
 
 @section('title', 'Daftar Divisi — HIMAKOM Oprec')
 

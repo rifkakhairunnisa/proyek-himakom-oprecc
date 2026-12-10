@@ -9,6 +9,7 @@ class Pendaftaran extends Model
     protected $fillable = [
         'nama',
         'nim',
+        'email',
         'no_hp',
         'divisi',
         'alasan',

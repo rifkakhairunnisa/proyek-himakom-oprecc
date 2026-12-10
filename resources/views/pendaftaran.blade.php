@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('Layouts.app')
 
 @section('title', 'Form Pendaftaran — HIMAKOM Oprec')
 
@@ -7,26 +7,28 @@
         <a href="{{ url('/') }}" class="text-sm text-blue-600 hover:underline">
             &larr; Kembali ke Daftar Divisi
         </a>
-        <h1 class="text-2xl font-bold text-slate-900 mt-2">Formulir Pendaftaran HIMAKOM Oprec</h1>
-        <p class="text-sm text-slate-600 mt-1">
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">Formulir Pendaftaran HIMAKOM Oprec</h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
             Lengkapi data diri dan pilih divisi yang ingin kamu daftarkan.
         </p>
     </div>
 
     @if (session('sukses'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
+        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm">
             <p class="font-semibold">{{ session('sukses') }}</p>
             @if (session('data_pendaftar'))
-                <p class="mt-1">
+                <p class="mt-1 break-words">
                     Nama: <strong>{{ session('data_pendaftar')['nama'] }}</strong> |
-                    Divisi: <strong>{{ session('data_pendaftar')['divisi'] }}</strong>
+                    NIM: <strong>{{ session('data_pendaftar')['nim'] }}</strong> |
+                    Divisi: <strong>{{ session('data_pendaftar')['divisi'] }}</strong> |
+                    Status: <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold">{{ session('data_pendaftar')['status'] }}</span>
                 </p>
             @endif
         </div>
     @endif
 
     @if ($errors->any())
-        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm">
             <p class="font-semibold mb-1">Periksa kembali isian formulir:</p>
             <ul class="list-disc list-inside space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -36,12 +38,12 @@
         </div>
     @endif
 
-    <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm max-w-2xl">
+    <div class="oprec-card border rounded-xl p-4 sm:p-6 max-w-2xl">
         <form action="{{ url('/pendaftaran') }}" method="POST" class="space-y-4">
             @csrf
 
-            <div>
-                <label for="nama" class="block text-sm font-medium text-slate-700 mb-1">
+            <div class="min-w-0">
+                <label for="nama" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">
                     Nama Lengkap
                 </label>
                 <input
@@ -50,13 +52,13 @@
                     name="nama"
                     value="{{ old('nama') }}"
                     placeholder="Contoh: Zalzabila Putri"
-                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                 >
             </div>
 
-            <div>
-                <label for="nim" class="block text-sm font-medium text-slate-700 mb-1">
+            <div class="min-w-0">
+                <label for="nim" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">
                     NIM
                 </label>
                 <input
@@ -65,13 +67,28 @@
                     name="nim"
                     value="{{ old('nim') }}"
                     placeholder="Contoh: 240101001"
-                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                 >
             </div>
 
-            <div>
-                <label for="no_hp" class="block text-sm font-medium text-slate-700 mb-1">
+            <div class="min-w-0">
+                <label for="email" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">
+                    Email
+                </label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email', session('login_email')) }}"
+                    placeholder="Contoh: zalzabila@student.ac.id"
+                    class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                >
+            </div>
+
+            <div class="min-w-0">
+                <label for="no_hp" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">
                     No. WhatsApp / HP
                 </label>
                 <input
@@ -80,19 +97,19 @@
                     name="no_hp"
                     value="{{ old('no_hp') }}"
                     placeholder="Contoh: 081234567890"
-                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                 >
             </div>
 
-            <div>
-                <label for="divisi" class="block text-sm font-medium text-slate-700 mb-1">
+            <div class="min-w-0">
+                <label for="divisi" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">
                     Pilihan Divisi
                 </label>
                 <select
                     id="divisi"
                     name="divisi"
-                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                 >
                     <option value="">-- Pilih Divisi --</option>
@@ -107,8 +124,8 @@
                 </select>
             </div>
 
-            <div>
-                <label for="alasan" class="block text-sm font-medium text-slate-700 mb-1">
+            <div class="min-w-0">
+                <label for="alasan" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">
                     Alasan Bergabung
                 </label>
                 <textarea
@@ -116,19 +133,19 @@
                     name="alasan"
                     rows="4"
                     placeholder="Ceritakan minat dan motivasi kamu bergabung dengan divisi ini..."
-                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    class="oprec-input w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
                 >{{ old('alasan') }}</textarea>
             </div>
 
-            <div class="pt-2 flex items-center gap-3">
+            <div class="pt-2 flex flex-wrap items-center gap-3">
                 <button
                     type="submit"
-                    class="px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-sm font-medium transition cursor-pointer"
+                    class="oprec-btn px-5 py-2.5 rounded-lg text-sm font-medium transition cursor-pointer"
                 >
                     Kirim Pendaftaran
                 </button>
-                <a href="{{ url('/') }}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
+                <a href="{{ url('/') }}" class="px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-sm font-medium transition">
                     Batal
                 </a>
             </div>

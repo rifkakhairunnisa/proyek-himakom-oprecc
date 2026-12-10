@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('Layouts.app')
 
 @section('title', $divisi['nama_divisi'] . ' — HIMAKOM Oprec')
 

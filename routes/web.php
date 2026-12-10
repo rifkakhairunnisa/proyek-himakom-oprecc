@@ -64,7 +64,74 @@ Route::get('/divisi/{id}', function ($id) {
     return view('divisi-detail', compact('divisi'));
 });
 
+// Login & Logout 3 Role
+Route::get('/login', function () {
+    return view('login');
+});
+
+Route::post('/login', function (Request $request) {
+    $validated = $request->validate([
+        'role' => 'required|in:mahasiswa,panitia,admin',
+        'email' => 'required|email',
+        'password' => 'required|string',
+    ]);
+
+    $role = $validated['role'];
+    $email = strtolower(trim($validated['email']));
+    $password = $validated['password'];
+
+    $akunTetap = [
+        'mahasiswa' => ['email' => 'mahasiswa@himakom.id', 'password' => '123456', 'redirect' => '/dashboard-mahasiswa'],
+        'panitia'   => ['email' => 'panitia@himakom.id',   'password' => '123456', 'redirect' => '/panitia'],
+        'admin'     => ['email' => 'admin@himakom.id',     'password' => '123456', 'redirect' => '/admin'],
+    ];
+
+    if ($role === 'mahasiswa') {
+        $pendaftarCocok = Pendaftaran::where('email', $email)
+            ->where('nim', $password)
+            ->latest()
+            ->first();
+
+        if ($pendaftarCocok) {
+            session([
+                'login_role' => 'mahasiswa',
+                'login_email' => $pendaftarCocok->email,
+                'pendaftar_id' => $pendaftarCocok->id,
+            ]);
+
+            return redirect('/dashboard-mahasiswa')->with('sukses', 'Berhasil masuk ke Dashboard Mahasiswa.');
+        }
+    }
+
+    $target = $akunTetap[$role];
+    if ($email !== strtolower($target['email']) || $password !== $target['password']) {
+        $pesanBantuan = $role === 'mahasiswa'
+            ? 'Login Mahasiswa gagal. Gunakan email mahasiswa@himakom.id + password 123456, atau email pendaftar + NIM sebagai password.'
+            : 'Email atau password untuk role ' . strtoupper($role) . ' salah. Gunakan ' . $target['email'] . ' dan password 123456.';
+
+        return back()->withInput()->with('error', $pesanBantuan);
+    }
+
+    session([
+        'login_role' => $role,
+        'login_email' => $email,
+    ]);
+
+    return redirect($target['redirect'])->with('sukses', 'Berhasil login sebagai ' . strtoupper($role) . '.');
+});
+
+Route::post('/logout', function () {
+    session()->forget(['login_role', 'login_email', 'pendaftar_id']);
+
+    return redirect('/login')->with('sukses', 'Anda telah keluar dari sistem.');
+});
+
+// Role Mahasiswa: Form Pendaftaran & Dashboard
 Route::get('/pendaftaran', function (Request $request) {
+    if (session('login_role') !== 'mahasiswa') {
+        return redirect('/login')->with('error', 'Silakan login sebagai Mahasiswa terlebih dahulu.');
+    }
+
     $divisiList = dataDivisiOprec();
     $divisiTerpilih = $request->query('divisi');
 
@@ -72,9 +139,14 @@ Route::get('/pendaftaran', function (Request $request) {
 });
 
 Route::post('/pendaftaran', function (Request $request) {
+    if (session('login_role') !== 'mahasiswa') {
+        return redirect('/login')->with('error', 'Silakan login sebagai Mahasiswa terlebih dahulu.');
+    }
+
     $validated = $request->validate([
         'nama' => 'required|string|max:120',
         'nim' => 'required|string|max:30',
+        'email' => 'required|email|max:120',
         'no_hp' => 'required|string|max:20',
         'divisi' => 'required|string|max:100',
         'alasan' => 'required|string|max:1000',
@@ -83,18 +155,48 @@ Route::post('/pendaftaran', function (Request $request) {
     $pendaftar = Pendaftaran::create([
         'nama' => $validated['nama'],
         'nim' => $validated['nim'],
+        'email' => strtolower(trim($validated['email'])),
         'no_hp' => $validated['no_hp'],
         'divisi' => $validated['divisi'],
         'alasan' => $validated['alasan'],
         'status' => 'Lolos',
     ]);
 
-    return redirect('/pendaftaran')
-        ->with('sukses', 'Pendaftaran oprec HIMAKOM berhasil dikirim — Status: ' . $pendaftar->status)
-        ->with('data_pendaftar', $pendaftar->toArray());
+    session([
+        'login_role' => 'mahasiswa',
+        'login_email' => $pendaftar->email,
+        'pendaftar_id' => $pendaftar->id,
+    ]);
+
+    return redirect('/dashboard-mahasiswa')
+        ->with('sukses', 'Pendaftaran berhasil disimpan! Berikut dashboard status kelulusan kamu.');
 });
 
+Route::get('/dashboard-mahasiswa', function () {
+    if (session('login_role') !== 'mahasiswa') {
+        return redirect('/login')->with('error', 'Silakan login sebagai Mahasiswa terlebih dahulu.');
+    }
+
+    $pendaftar = null;
+    if (session('pendaftar_id')) {
+        $pendaftar = Pendaftaran::find(session('pendaftar_id'));
+    }
+
+    if (! $pendaftar && session('login_email')) {
+        $pendaftar = Pendaftaran::where('email', session('login_email'))->latest()->first();
+    }
+
+    $semuaPendaftar = Pendaftaran::latest()->get();
+
+    return view('dashboard-mahasiswa', compact('pendaftar', 'semuaPendaftar'));
+});
+
+// Role Panitia: Seleksi Lolos & Tidak Lolos
 Route::get('/panitia', function () {
+    if (session('login_role') !== 'panitia') {
+        return redirect('/login')->with('error', 'Silakan login sebagai Panitia terlebih dahulu.');
+    }
+
     $pendaftarList = Pendaftaran::latest()->get();
 
     return view('role-panel', [
@@ -105,7 +207,30 @@ Route::get('/panitia', function () {
     ]);
 });
 
+Route::patch('/pendaftar/{id}/status', function (Request $request, $id) {
+    if (session('login_role') !== 'panitia') {
+        return redirect('/login')->with('error', 'Hanya Panitia yang dapat mengubah status kelulusan.');
+    }
+
+    $pendaftar = Pendaftaran::findOrFail($id);
+
+    $request->validate([
+        'status' => 'required|string|in:Lolos,Tidak Lolos',
+    ]);
+
+    $pendaftar->update([
+        'status' => $request->input('status'),
+    ]);
+
+    return redirect('/panitia')->with('sukses', 'Status pendaftar ' . $pendaftar->nama . ' diubah menjadi ' . $pendaftar->status . '.');
+});
+
+// Role Admin: Kelola Data Pendaftar
 Route::get('/admin', function (Request $request) {
+    if (session('login_role') !== 'admin') {
+        return redirect('/login')->with('error', 'Silakan login sebagai Admin terlebih dahulu.');
+    }
+
     $pendaftarList = Pendaftaran::latest()->get();
     $editItem = null;
 
@@ -122,24 +247,14 @@ Route::get('/admin', function (Request $request) {
 });
 
 Route::post('/admin/pendaftar', function (Request $request) {
+    if (session('login_role') !== 'admin') {
+        return redirect('/login')->with('error', 'Hanya Admin yang dapat menambah data pendaftar.');
+    }
+
     $validated = $request->validate([
         'nama' => 'required|string|max:120',
         'nim' => 'required|string|max:30',
-        'no_hp' => 'required|string|max:20',
-        'divisi' => 'required|string|max:100',
-        'alasan' => 'required|string|max:1000',
-        'status' => 'required|string|in:Menunggu,Lolos,Tidak Lolos',
-    ]);
-
-    Pendaftaran::create($validated);
-
-    return redirect('/admin')->with('sukses', 'Data pendaftar baru berhasil ditambahkan.');
-});
-
-Route::post('/admin/pendaftar', function (Request $request) {
-    $validated = $request->validate([
-        'nama' => 'required|string|max:120',
-        'nim' => 'required|string|max:30',
+        'email' => 'required|email|max:120',
         'no_hp' => 'required|string|max:20',
         'divisi' => 'required|string|max:100',
         'alasan' => 'required|string|max:1000',
@@ -147,6 +262,7 @@ Route::post('/admin/pendaftar', function (Request $request) {
 
     Pendaftaran::create([
         ...$validated,
+        'email' => strtolower(trim($validated['email'])),
         'status' => 'Lolos',
     ]);
 
@@ -154,37 +270,34 @@ Route::post('/admin/pendaftar', function (Request $request) {
 });
 
 Route::put('/admin/pendaftar/{id}', function (Request $request, $id) {
+    if (session('login_role') !== 'admin') {
+        return redirect('/login')->with('error', 'Hanya Admin yang dapat mengubah data pendaftar.');
+    }
+
     $pendaftar = Pendaftaran::findOrFail($id);
 
     $validated = $request->validate([
         'nama' => 'required|string|max:120',
         'nim' => 'required|string|max:30',
+        'email' => 'required|email|max:120',
         'no_hp' => 'required|string|max:20',
         'divisi' => 'required|string|max:100',
         'alasan' => 'required|string|max:1000',
     ]);
 
-    $pendaftar->update($validated);
+    $pendaftar->update([
+        ...$validated,
+        'email' => strtolower(trim($validated['email'])),
+    ]);
 
     return redirect('/admin')->with('sukses', 'Data pendaftar berhasil diperbarui.');
 });
 
-// Khusus Panitia: ubah status menjadi Lolos atau Tidak Lolos
-Route::patch('/pendaftar/{id}/status', function (Request $request, $id) {
-    $pendaftar = Pendaftaran::findOrFail($id);
-
-    $request->validate([
-        'status' => 'required|string|in:Lolos,Tidak Lolos',
-    ]);
-
-    $pendaftar->update([
-        'status' => $request->input('status'),
-    ]);
-
-    return redirect('/panitia')->with('sukses', 'Status pendaftar diubah menjadi ' . $pendaftar->status . '.');
-});
-
 Route::delete('/admin/pendaftar/{id}', function ($id) {
+    if (session('login_role') !== 'admin') {
+        return redirect('/login')->with('error', 'Hanya Admin yang dapat menghapus data pendaftar.');
+    }
+
     $pendaftar = Pendaftaran::findOrFail($id);
     $pendaftar->delete();
 
