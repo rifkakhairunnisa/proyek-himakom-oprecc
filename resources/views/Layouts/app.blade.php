@@ -14,12 +14,20 @@
             </a>
 
             <nav class="flex items-center gap-5 text-sm font-medium">
-                <a href="{{ url('/') }}" class="text-slate-700 hover:text-blue-600 transition">
+             <nav class="flex flex-wrap items-center gap-2 sm:gap-3 text-sm font-medium">
+                <a href="{{ url('/') }}" class="oprec-btn-soft px-3 py-1.5 rounded-lg">
                     Daftar Divisi
                 </a>
-                <a href="{{ url('/pendaftaran') }}" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
-                    Daftar Oprec
+                <a href="{{ url('/pendaftaran') }}" class="oprec-btn-soft px-3 py-1.5 rounded-lg">
+                    Mahasiswa
                 </a>
+                <a href="{{ url('/panitia') }}" class="oprec-btn-soft px-3 py-1.5 rounded-lg">
+                    Panitia
+                </a>
+                <a href="{{ url('/admin') }}" class="oprec-btn px-3.5 py-1.5 rounded-lg font-semibold">
+                    Admin
+                </a>
+            </nav>
             </nav>
         </div>
     </header>

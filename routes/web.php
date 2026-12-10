@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Pendaftaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -79,7 +80,113 @@ Route::post('/pendaftaran', function (Request $request) {
         'alasan' => 'required|string|max:1000',
     ]);
 
+    $pendaftar = Pendaftaran::create([
+        'nama' => $validated['nama'],
+        'nim' => $validated['nim'],
+        'no_hp' => $validated['no_hp'],
+        'divisi' => $validated['divisi'],
+        'alasan' => $validated['alasan'],
+        'status' => 'Lolos',
+    ]);
+
     return redirect('/pendaftaran')
-        ->with('sukses', 'Pendaftaran oprec HIMAKOM berhasil dikirim!')
-        ->with('data_pendaftar', $validated);
+        ->with('sukses', 'Pendaftaran oprec HIMAKOM berhasil dikirim — Status: ' . $pendaftar->status)
+        ->with('data_pendaftar', $pendaftar->toArray());
+});
+
+Route::get('/panitia', function () {
+    $pendaftarList = Pendaftaran::latest()->get();
+
+    return view('role-panel', [
+        'roleAktif' => 'panitia',
+        'pendaftarList' => $pendaftarList,
+        'divisiList' => dataDivisiOprec(),
+        'editItem' => null,
+    ]);
+});
+
+Route::get('/admin', function (Request $request) {
+    $pendaftarList = Pendaftaran::latest()->get();
+    $editItem = null;
+
+    if ($request->filled('edit')) {
+        $editItem = Pendaftaran::find($request->query('edit'));
+    }
+
+    return view('role-panel', [
+        'roleAktif' => 'admin',
+        'pendaftarList' => $pendaftarList,
+        'divisiList' => dataDivisiOprec(),
+        'editItem' => $editItem,
+    ]);
+});
+
+Route::post('/admin/pendaftar', function (Request $request) {
+    $validated = $request->validate([
+        'nama' => 'required|string|max:120',
+        'nim' => 'required|string|max:30',
+        'no_hp' => 'required|string|max:20',
+        'divisi' => 'required|string|max:100',
+        'alasan' => 'required|string|max:1000',
+        'status' => 'required|string|in:Menunggu,Lolos,Tidak Lolos',
+    ]);
+
+    Pendaftaran::create($validated);
+
+    return redirect('/admin')->with('sukses', 'Data pendaftar baru berhasil ditambahkan.');
+});
+
+Route::post('/admin/pendaftar', function (Request $request) {
+    $validated = $request->validate([
+        'nama' => 'required|string|max:120',
+        'nim' => 'required|string|max:30',
+        'no_hp' => 'required|string|max:20',
+        'divisi' => 'required|string|max:100',
+        'alasan' => 'required|string|max:1000',
+    ]);
+
+    Pendaftaran::create([
+        ...$validated,
+        'status' => 'Lolos',
+    ]);
+
+    return redirect('/admin')->with('sukses', 'Data pendaftar baru berhasil ditambahkan.');
+});
+
+Route::put('/admin/pendaftar/{id}', function (Request $request, $id) {
+    $pendaftar = Pendaftaran::findOrFail($id);
+
+    $validated = $request->validate([
+        'nama' => 'required|string|max:120',
+        'nim' => 'required|string|max:30',
+        'no_hp' => 'required|string|max:20',
+        'divisi' => 'required|string|max:100',
+        'alasan' => 'required|string|max:1000',
+    ]);
+
+    $pendaftar->update($validated);
+
+    return redirect('/admin')->with('sukses', 'Data pendaftar berhasil diperbarui.');
+});
+
+// Khusus Panitia: ubah status menjadi Lolos atau Tidak Lolos
+Route::patch('/pendaftar/{id}/status', function (Request $request, $id) {
+    $pendaftar = Pendaftaran::findOrFail($id);
+
+    $request->validate([
+        'status' => 'required|string|in:Lolos,Tidak Lolos',
+    ]);
+
+    $pendaftar->update([
+        'status' => $request->input('status'),
+    ]);
+
+    return redirect('/panitia')->with('sukses', 'Status pendaftar diubah menjadi ' . $pendaftar->status . '.');
+});
+
+Route::delete('/admin/pendaftar/{id}', function ($id) {
+    $pendaftar = Pendaftaran::findOrFail($id);
+    $pendaftar->delete();
+
+    return redirect('/admin')->with('sukses', 'Data pendaftar berhasil dihapus.');
 });
