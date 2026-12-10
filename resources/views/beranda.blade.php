@@ -13,6 +13,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         @foreach ($divisiList as $divisi)
             <x-divisi-card
+                :id="$divisi['id']"
                 :nama-divisi="$divisi['nama_divisi']"
                 :deskripsi="$divisi['deskripsi']"
                 :kuota="$divisi['kuota']"

@@ -1,4 +1,5 @@
 @props([
+    'id',
     'namaDivisi',
     'deskripsi',
     'kuota' => 0,
@@ -20,8 +21,11 @@
 
     <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
         <span>Kuota: <strong class="text-slate-700">{{ $kuota }} orang</strong></span>
-        <span class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">
+        <a
+            href="{{ url('/divisi/' . $id) }}"
+            class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-medium transition"
+        >
             Lihat Detail
-        </span>
+        </a>
     </div>
 </div>
